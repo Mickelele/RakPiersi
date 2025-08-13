@@ -1,0 +1,416 @@
+﻿<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <title>Kwalifikacja pacjenta</title>
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-size: cover;
+            margin: 0;
+            padding-left: 40px;
+            padding-right: 40px;
+            background: url("tlo.png");
+        }
+
+        .top {
+            display: flex;
+            flex-direction: row;
+        }
+
+        .title {
+            width: 100%;
+            font-size: 48px;
+            font-family: 'Playfair Display', serif;
+            color: #dd2071;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            margin-top: 30px;
+            letter-spacing: 0.5px;
+        }
+
+        .title-desc {
+            font-size: 18px;
+            font-style: italic;
+        }
+
+        .kali-img {
+            width: 20%;
+        }
+
+        .middle {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .form-card {
+            width: 100%;
+            max-width: 850px;
+            background: linear-gradient(160deg, #fff5f9, #ffe6f0);
+            border-radius: 20px;
+            box-shadow: 0 6px 25px rgba(221, 32, 113, 0.12);
+            overflow: hidden;
+            font-family: 'Segoe UI', sans-serif;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .form-header {
+            padding: 25px 30px;
+            background: linear-gradient(90deg, #dd2071, #ff99c8);
+            color: white;
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .form-row {
+            padding: 22px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.6);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            background-color: rgba(255,255,255,0.4);
+        }
+
+        .form-label {
+            flex: 1 1 220px;
+            font-weight: 500;
+            font-size: 17px;
+            color: #4d0033;
+        }
+
+        .options {
+            flex: 3 1 500px;
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .btn-option {
+            background-color: white;
+            border: 2px solid transparent;
+            color: #4d0033;
+            padding: 10px 18px;
+            margin: 4px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 15px;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .btn-option:hover {
+            background-color: #ff99c8;
+            color: white;
+            transform: translateY(-2px);
+            border-color: #dd2071;
+        }
+
+        .btn-option.active {
+            background-color: #dd2071;
+            color: white;
+            border-color: #b80055;
+        }
+
+        .btn-submit {
+            background: linear-gradient(90deg, #dd2071, #ff66aa);
+            color: white;
+            padding: 14px 40px;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            margin: 25px auto 10px;
+            display: block;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 14px rgba(221, 32, 113, 0.25);
+        }
+
+        .btn-submit:hover {
+            background: linear-gradient(90deg, #c3005f, #ff3388);
+            transform: translateY(-2px);
+        }
+
+        .loading-bar-container {
+            width: 80%;
+            height: 8px;
+            background-color: rgba(255, 153, 200, 0.3);
+            border-radius: 5px;
+            margin: 10px auto;
+            overflow: hidden;
+            display: none;
+        }
+
+        .loading-bar {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, #dd2071, #ff99c8);
+            border-radius: 5px;
+            transition: width 2s ease;
+        }
+
+        .result {
+            text-align: center;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: 500;
+            color: #4d0033;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+
+        .result-box {
+            max-width: 90%;
+            margin: 20px auto;
+            padding: 15px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 18px;
+            font-weight: 500;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+            animation: fadeSlide 0.4s ease;
+        }
+
+        .result-box.success {
+            background: linear-gradient(90deg, #e6fff2, #b3ffd9);
+            color: #006644;
+        }
+
+        .result-box.error {
+            background: linear-gradient(90deg, #ffe6e9, #ffb3ba);
+            color: #660022;
+        }
+
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+
+        .bottom {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(90deg, #fff5f9, #ffe6f0);
+            border-top: 2px solid rgba(221, 32, 113, 0.2);
+            padding: 14px 20px;
+            font-size: 14px;
+            font-family: 'Segoe UI', sans-serif;
+            color: #4d0033;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            z-index: 100;
+        }
+
+        .bottom span {
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            color: #a5004e;
+        }
+
+        .bottom a {
+            color: #dd2071;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.25s ease, transform 0.25s ease;
+        }
+
+
+
+        .bottom a:hover {
+            color: #a5004e;
+            transform: translateY(-1px);
+        }
+
+
+
+
+    </style>
+</head>
+<body>
+<div class="top">
+    <div class="title">
+        <span>
+            Dopasowanie do wysokiego ryzyka nawrotu dla <span class="rybo">rybocyklibu</span>
+        </span>
+        <span class="title-desc">
+            Zgodne z punktem 1.2.1 p 5, programu lekowego B.9
+        </span>
+        <span class="title-desc">
+            Leczenie chorych na raka piersi (ICD-10: C5)
+        </span>
+    </div>
+    <div class="kali-img">
+        <img src="kisqali.png" alt="Opis obrazu" width="400">
+    </div>
+</div>
+
+<div class="middle">
+    <div class="form-card">
+        <div class="form-header">Kwalifikacja pacjenta</div>
+
+        <div class="form-row" data-question="q1">
+            <div class="form-label">Guz pierwotny</div>
+            <div class="options">
+                <div class="btn-option">T0</div>
+                <div class="btn-option">T1</div>
+                <div class="btn-option">T2</div>
+                <div class="btn-option">T3</div>
+                <div class="btn-option">T4</div>
+            </div>
+        </div>
+
+        <div class="form-row" data-question="q2">
+            <div class="form-label">Przerzuty do węzłów chłonnych</div>
+            <div class="options">
+                <div class="btn-option">N0</div>
+                <div class="btn-option">N1</div>
+                <div class="btn-option">N2</div>
+                <div class="btn-option">N3</div>
+            </div>
+        </div>
+
+        <div class="form-row" data-question="q3">
+            <div class="form-label">Stopień zróżnicowania</div>
+            <div class="options">
+                <div class="btn-option">G1</div>
+                <div class="btn-option">G2</div>
+                <div class="btn-option">G3</div>
+            </div>
+        </div>
+
+        <div class="form-row" data-question="q4">
+            <div class="form-label">Ki-67</div>
+            <div class="options">
+                <div class="btn-option">&lt;20</div>
+                <div class="btn-option">&ge;20</div>
+            </div>
+        </div>
+
+        <div class="form-row" data-question="q5">
+            <div class="form-label">Wysokie ryzyko genomowe</div>
+            <div class="options">
+                <div class="btn-option">Tak</div>
+                <div class="btn-option">Nie</div>
+            </div>
+        </div>
+
+        <button class="btn-submit" onclick="checkQualification()">Sprawdź kwalifikację</button>
+
+        <div class="loading-bar-container" id="loading-container">
+            <div class="loading-bar" id="loading-bar"></div>
+        </div>
+
+        <div class="result" id="result"></div>
+    </div>
+</div>
+
+
+
+<div class="bottom">
+    <span>Referencje:</span>
+    <a href="https://www.novartis.com/pl-pl/sites/novartis_pl/files/Kisqali_ChPL_0.pdf">
+        Charakterystyka produktu leczniczego Kisqali
+    </a>
+    <span>•</span>
+    <a href="https://www.gov.pl/attachment/5cb518de-774e-4f63-ad00-f050230e0d9f">
+        B.9 Program lekowy
+    </a>
+</div>
+
+
+
+<script>
+    const rows = document.querySelectorAll(".form-row");
+    const answers = {};
+
+    rows.forEach(row => {
+        const options = row.querySelectorAll(".btn-option");
+        options.forEach(option => {
+            option.addEventListener("click", () => {
+                options.forEach(btn => btn.classList.remove("active"));
+                option.classList.add("active");
+
+                const qKey = row.getAttribute("data-question");
+                answers[qKey] = option.textContent;
+            });
+        });
+    });
+
+    function checkQualification() {
+        const resultEl = document.getElementById("result");
+        const loadingContainer = document.getElementById("loading-container");
+        const loadingBar = document.getElementById("loading-bar");
+
+        if (Object.keys(answers).length < rows.length) {
+            resultEl.innerHTML = "Proszę odpowiedzieć na wszystkie pytania.";
+            resultEl.style.color = "orange";
+            return;
+        }
+
+        resultEl.innerHTML = "";
+        loadingContainer.style.display = "block";
+        loadingBar.style.width = "0%";
+        setTimeout(() => { loadingBar.style.width = "100%"; }, 50);
+
+        setTimeout(() => {
+            loadingContainer.style.display = "none";
+
+            const wartosci = Object.values(answers);
+            const maT2 = wartosci.includes("T2");
+            const maN0 = wartosci.includes("N0");
+            const maG3 = wartosci.includes("G3");
+            const maG2 = wartosci.includes("G2");
+            const kiWysokie = wartosci.includes("≥20");
+            const ryzykoWysokie = wartosci.includes("Tak");
+
+            let kwalifikuje = true;
+
+            if (maT2 && maN0) {
+                kwalifikuje = false;
+                if (maG3) kwalifikuje = true;
+                if (maG2 && (kiWysokie || ryzykoWysokie)) kwalifikuje = true;
+            }
+
+            if (kwalifikuje) {
+                resultEl.innerHTML = `
+        <div class="result-box success">
+            <span>Pacjent kwalifikuje się do leczenia rybocyklibem</span>
+        </div>
+    `;
+            } else {
+                resultEl.innerHTML = `
+        <div class="result-box error">
+            <span>Pacjent NIE kwalifikuje się do leczenia rybocyklibem</span>
+        </div>
+    `;
+            }
+
+        }, 2000);
+    }
+</script>
+</body>
+</html>
