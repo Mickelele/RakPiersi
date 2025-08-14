@@ -390,10 +390,9 @@
             let kwalifikuje = true;
 
             if (maT2 && maN0) {
-                kwalifikuje = false;
-                if (maG3) kwalifikuje = true;
-                if (maG2 && (kiWysokie || ryzykoWysokie)) kwalifikuje = true;
+                kwalifikuje = ( (maG2 || maG3) && (kiWysokie || ryzykoWysokie) );
             }
+
 
             if (kwalifikuje) {
                 resultEl.innerHTML = `
